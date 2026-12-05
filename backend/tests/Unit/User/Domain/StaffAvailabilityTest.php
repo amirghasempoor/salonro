@@ -1,6 +1,6 @@
 <?php
 
-use User\Domain\Entities\StaffAvailability;
+use Shared\Services\StaffAvailability;
 
 // 2026-09-21 is a Monday, 2026-09-22 is a Tuesday.
 function busySlot(string $start, string $finish): array
