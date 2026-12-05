@@ -2,7 +2,6 @@
 
 namespace User\Application\Services;
 
-use App\Enums\ReservationStates;
 use App\Models\Expert;
 use App\Models\Hall;
 use App\Models\Reservation;
@@ -13,8 +12,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Shared\Facades\DataTable\DataTableFacade;
 use Shared\Services\ReservationCancellation;
+use Shared\Services\StaffSchedule;
 use Throwable;
-use User\Domain\Entities\StaffAvailability;
 use User\Domain\Repositories\HallRepositoryInterface;
 
 class ReservationManagementService
@@ -22,6 +21,7 @@ class ReservationManagementService
     public function __construct(
         private readonly HallRepositoryInterface $hallRepository,
         private readonly ReservationCancellation $cancellation,
+        private readonly StaffSchedule $schedule,
     ) {}
 
     public function index(Request $request, User $user): array
@@ -96,39 +96,11 @@ class ReservationManagementService
      */
     public function staffSchedule(Request $request): array
     {
-        $expert = Expert::query()->findOrFail($request->expert_id);
-        $from = Carbon::parse($request->from_date);
-        $to = Carbon::parse($request->to_date);
-
-        $workingHours = $expert->workingHoursAtHall($request->hall_id)
-            ->get(['day', 'from', 'to'])
-            ->map(fn (WorkingHour $window) => [
-                'day' => $window->day,
-                'from' => $window->from,
-                'to' => $window->to,
-            ])
-            ->all();
-
-        $busySlots = Reservation::query()
-            ->where('expert_id', '=', $expert->id)
-            ->where('state_id', '!=', ReservationStates::Cancel->value)
-            ->where('start_time', '<', $to)
-            ->where('finish_time', '>', $from)
-            ->get(['start_time', 'finish_time'])
-            ->map(fn (Reservation $reservation) => [
-                'start' => $reservation->start_time,
-                'finish' => $reservation->finish_time,
-            ])
-            ->all();
-
-        $availability = new StaffAvailability($workingHours);
-
-        return array_map(
-            fn (array $slot) => [
-                'start_time' => $slot['start']->format('Y-m-d H:i:s'),
-                'finish_time' => $slot['finish']->format('Y-m-d H:i:s'),
-            ],
-            $availability->freeSlots($from, $to, $busySlots),
+        return $this->schedule->freeSlots(
+            Expert::query()->findOrFail($request->expert_id),
+            (int) $request->hall_id,
+            Carbon::parse($request->from_date),
+            Carbon::parse($request->to_date),
         );
     }
 }

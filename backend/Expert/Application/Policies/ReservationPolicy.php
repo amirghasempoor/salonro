@@ -18,6 +18,14 @@ class ReservationPolicy
     }
 
     /**
+     * Owner-only hall abilities, e.g. picking which staff member to book.
+     */
+    public function forHallOwner(Expert $expert, Hall $hall): bool
+    {
+        return $hall->owner_id === $expert->id;
+    }
+
+    /**
      * Reservation-level abilities reached through a hall: hall access, the
      * reservation must actually belong to that hall (404 otherwise), and it must
      * be one the expert may manage.

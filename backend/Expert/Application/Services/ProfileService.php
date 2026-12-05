@@ -22,6 +22,7 @@ class ProfileService
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
             'avatar' => $request->avatar ? File::save($request->avatar, '/experts/avatars') : null,
+            'gender' => $request->gender,
             'bio' => $request->bio,
             'is_verified' => true,
             'password' => Hash::make($request->password),

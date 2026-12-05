@@ -217,3 +217,98 @@ test('store rejects a time that overlaps the same user\'s existing reservation a
     $response->assertJsonPath('message', __('messages.reservation_conflict'));
     $this->assertDatabaseCount('reservations', 1);
 });
+
+// ---- manager books for staff ----------------------------------------------
+function addStaffWithService($test, array $service = ['price' => 150000, 'duration' => 45], bool $active = true): array
+{
+    $staff = Expert::factory()->create();
+    $membership = ExpertHall::factory()->create([
+        'expert_id' => $staff->id,
+        'hall_id' => $test->hall->id,
+        'is_active' => $active,
+    ]);
+    fake()->unique(true); // the working-hour factory draws a unique weekday on every call
+    seedFullWeekWorkingHours($membership);
+    ExpertService::factory()->create([
+        'serviceable_type' => ExpertHall::class,
+        'serviceable_id' => $membership->id,
+        'service_id' => $test->service->id,
+    ] + $service);
+
+    return [$staff, $membership];
+}
+
+test('manager can book a customer with a staff member, priced from the staff member', function () {
+    [$staff] = addStaffWithService($this);
+    Sanctum::actingAs($this->owner, ['*'], 'expert');
+
+    $this->postJson(route('expert.reservation.store', [$this->hall->id]), $this->payload + ['expert_id' => $staff->id])
+        ->assertOk();
+
+    $this->assertDatabaseHas('reservations', [
+        'hall_id' => $this->hall->id,
+        'expert_id' => $staff->id,
+        'total_price' => 150000,
+    ]);
+});
+
+test('manager can still book for herself explicitly', function () {
+    Sanctum::actingAs($this->owner, ['*'], 'expert');
+
+    $this->postJson(route('expert.reservation.store', [$this->hall->id]), $this->payload + ['expert_id' => $this->owner->id])
+        ->assertOk();
+
+    $this->assertDatabaseHas('reservations', ['expert_id' => $this->owner->id, 'total_price' => 200000]);
+});
+
+test('a staff member cannot book for another expert', function () {
+    [$staff] = addStaffWithService($this);
+    Sanctum::actingAs($staff, ['*'], 'expert');
+
+    $this->postJson(route('expert.reservation.store', [$this->hall->id]), $this->payload + ['expert_id' => $this->owner->id])
+        ->assertForbidden();
+});
+
+test('manager cannot book for an expert outside the hall or deactivated', function () {
+    [$inactive] = addStaffWithService($this, active: false);
+    $outsider = Expert::factory()->create();
+    Sanctum::actingAs($this->owner, ['*'], 'expert');
+
+    foreach ([$inactive->id, $outsider->id] as $id) {
+        $this->postJson(route('expert.reservation.store', [$this->hall->id]), $this->payload + ['expert_id' => $id])
+            ->assertStatus(422)->assertJsonValidationErrors('expert_id');
+    }
+});
+
+test('booking a staff member who does not offer the service is refused', function () {
+    $staff = Expert::factory()->create();
+    $membership = ExpertHall::factory()->create(['expert_id' => $staff->id, 'hall_id' => $this->hall->id]);
+    fake()->unique(true);
+    seedFullWeekWorkingHours($membership);
+    Sanctum::actingAs($this->owner, ['*'], 'expert');
+
+    $this->postJson(route('expert.reservation.store', [$this->hall->id]), $this->payload + ['expert_id' => $staff->id])
+        ->assertStatus(422);
+    expect(Reservation::query()->count())->toBe(0);
+});
+
+test('bookable experts lists active staff who priced the service', function () {
+    [$staff] = addStaffWithService($this);
+    addStaffWithService($this, active: false);
+    ExpertHall::factory()->create(['hall_id' => $this->hall->id]); // member without the service
+    Sanctum::actingAs($this->owner, ['*'], 'expert');
+
+    $response = $this->getJson(route('expert.reservation.experts', [$this->hall->id, 'service_id' => $this->service->id]))
+        ->assertOk();
+
+    $ids = collect($response->json('data'))->pluck('id')->sort()->values()->all();
+    expect($ids)->toBe(collect([$this->owner->id, $staff->id])->sort()->values()->all());
+});
+
+test('only the owner can list bookable experts', function () {
+    [$staff] = addStaffWithService($this);
+    Sanctum::actingAs($staff, ['*'], 'expert');
+
+    $this->getJson(route('expert.reservation.experts', [$this->hall->id, 'service_id' => $this->service->id]))
+        ->assertForbidden();
+});

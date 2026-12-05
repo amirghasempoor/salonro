@@ -4,8 +4,8 @@ use App\Models\Expert;
 use Laravel\Sanctum\Sanctum;
 
 beforeEach(function () {
-    $expert = Expert::factory()->create();
-    Sanctum::actingAs($expert, ['*'], 'expert');
+    $this->expert = Expert::factory()->create();
+    Sanctum::actingAs($this->expert, ['*'], 'expert');
 });
 
 test('first name is required', function () {
@@ -110,6 +110,7 @@ test('expert can complete the profile', function () {
     $response = $this->postJson(route('expert.profile.complete'), [
         'first_name' => fake()->firstName,
         'last_name' => fake()->lastName,
+        'gender' => 1,
         'bio' => fake()->text(100),
         'password' => 'pass123@',
     ]);
@@ -118,4 +119,15 @@ test('expert can complete the profile', function () {
     $response->assertExactJson([
         'message' => __('messages.successful'),
     ]);
+    expect($this->expert->fresh()->gender)->toBe(1);
+});
+
+test('gender is required to complete the profile', function () {
+    $this->postJson(route('expert.profile.complete'), [])
+        ->assertStatus(422)->assertJsonValidationErrorFor('gender');
+});
+
+test('gender should be 0 or 1 for an expert', function () {
+    $this->postJson(route('expert.profile.complete'), ['gender' => 2])
+        ->assertStatus(422)->assertJsonValidationErrorFor('gender');
 });

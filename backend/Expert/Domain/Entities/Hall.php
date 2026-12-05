@@ -39,7 +39,7 @@ final readonly class Hall
 
         foreach (array_unique($serviceIds) as $serviceId) {
             throw_unless(
-                in_array($serviceId, $this->hallServiceIds, true),
+                in_array((int) $serviceId, $this->hallServiceIds, true),
                 HallDoesNotOfferServiceException::forService($serviceId),
             );
 

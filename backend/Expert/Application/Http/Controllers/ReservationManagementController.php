@@ -3,8 +3,10 @@
 namespace Expert\Application\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\Expert;
 use App\Models\Hall;
 use App\Models\Reservation;
+use Expert\Application\Http\Requests\Reservation\FreeSlotsRequest;
 use Expert\Application\Http\Requests\Reservation\StoreRequest;
 use Expert\Application\Http\Requests\Reservation\UpdateRequest;
 use Expert\Application\Http\Resources\ReservationDetailsResource;
@@ -38,6 +40,22 @@ class ReservationManagementController extends Controller
         $action->execute($request->toDto($hall, Auth::guard('expert')->id()));
 
         return $this->successResponse();
+    }
+
+    public function bookableExperts(Request $request, Hall $hall): JsonResponse
+    {
+        $request->validate(['service_id' => 'required|integer|exists:services,id']);
+
+        return $this->successResponse(
+            $this->reservationManagementService->bookableExperts($hall, $request->integer('service_id'))
+        );
+    }
+
+    public function freeSlots(FreeSlotsRequest $request, Hall $hall, Expert $expert): JsonResponse
+    {
+        return $this->successResponse(
+            $this->reservationManagementService->freeSlots($hall, $expert, $request)
+        );
     }
 
     public function show(Reservation $reservation): JsonResponse

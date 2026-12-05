@@ -1,6 +1,6 @@
 <?php
 
-namespace User\Domain\Entities;
+namespace Shared\Services;
 
 use DateTimeImmutable;
 use DateTimeInterface;

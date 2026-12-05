@@ -249,3 +249,8 @@ test('the email is checked against customers, not experts', function () {
     $this->postJson(route('user.profile.complete'), completePayload(['email' => 'taken@example.com']))
         ->assertStatus(422)->assertJsonValidationErrors('email');
 });
+
+test('gender is required to complete the profile', function () {
+    $this->postJson(route('user.profile.complete'), [])
+        ->assertStatus(422)->assertJsonValidationErrorFor('gender');
+});

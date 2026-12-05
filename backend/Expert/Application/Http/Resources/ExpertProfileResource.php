@@ -18,6 +18,7 @@ class ExpertProfileResource extends JsonResource
             'first_name' => $this->resource->first_name,
             'last_name' => $this->resource->last_name,
             'avatar' => $this->resource->avatar,
+            'gender' => $this->resource->gender,
             'phone_number' => $this->resource->phone_number,
             'roles' => $this->resource->getRoleNames()->values(),
             'halls' => $this->resource->halls->map(
