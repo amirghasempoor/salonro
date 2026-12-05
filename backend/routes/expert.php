@@ -64,6 +64,7 @@ Route::prefix('reservations')
     ->group(function () {
         Route::get('/{hall}', 'index')->name('index')->can('reservation.view', 'hall');
         Route::post('/{hall}', 'store')->name('store')->can('reservation.store', 'hall');
+        Route::get('/{hall}/experts', 'bookableExperts')->name('experts')->can('reservation.experts', 'hall');
         Route::get('/details/{reservation}', 'show')->name('show')->can('reservation.show', 'reservation');
         Route::post('/{hall}/{reservation}', 'update')->name('update')->can('reservation.update', ['hall', 'reservation']);
         Route::delete('/{hall}/{reservation}', 'destroy')->name('destroy')->can('reservation.delete', ['hall', 'reservation']);

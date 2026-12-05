@@ -40,6 +40,15 @@ class ReservationManagementController extends Controller
         return $this->successResponse();
     }
 
+    public function bookableExperts(Request $request, Hall $hall): JsonResponse
+    {
+        $request->validate(['service_id' => 'required|integer|exists:services,id']);
+
+        return $this->successResponse(
+            $this->reservationManagementService->bookableExperts($hall, $request->integer('service_id'))
+        );
+    }
+
     public function show(Reservation $reservation): JsonResponse
     {
         return $this->successResponse(new ReservationDetailsResource($reservation));

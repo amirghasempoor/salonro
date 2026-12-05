@@ -67,6 +67,7 @@ class ExpertServiceProvider extends ServiceProvider
 
         Gate::define('reservation.view', [ReservationPolicy::class, 'forHall']);
         Gate::define('reservation.store', [ReservationPolicy::class, 'forHall']);
+        Gate::define('reservation.experts', [ReservationPolicy::class, 'forHallOwner']);
         Gate::define('reservation.show', [ReservationPolicy::class, 'forReservationHall']);
         Gate::define('reservation.update', [ReservationPolicy::class, 'forReservation']);
         Gate::define('reservation.delete', [ReservationPolicy::class, 'forReservation']);

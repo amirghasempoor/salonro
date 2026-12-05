@@ -7,6 +7,7 @@ use Expert\Domain\DTOs\Reservation\BookReservationDto;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\Rule;
 
 class StoreRequest extends FormRequest
 {
@@ -15,7 +16,13 @@ class StoreRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return true;
+        // Booking for another expert is the hall owner's privilege.
+        $target = $this->input('expert_id');
+        $hall = $this->route('hall');
+
+        return $target === null
+            || (int) $target === $this->user('expert')->id
+            || $hall->owner_id === $this->user('expert')->id;
     }
 
     /**
@@ -26,6 +33,9 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'expert_id' => ['nullable', 'integer', Rule::exists('expert_hall', 'expert_id')
+                ->where('hall_id', $this->route('hall')->id)
+                ->where('is_active', true)],
             'phone_number' => 'required|string',
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
@@ -40,7 +50,7 @@ class StoreRequest extends FormRequest
     {
         return new BookReservationDto(
             hallId: $hall->id,
-            expertId: $expertId,
+            expertId: $this->integer('expert_id') ?: $expertId,
             phoneNumber: $this->phone_number,
             firstName: $this->first_name,
             lastName: $this->last_name,

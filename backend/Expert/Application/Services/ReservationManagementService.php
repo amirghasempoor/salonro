@@ -3,6 +3,9 @@
 namespace Expert\Application\Services;
 
 use App\Models\Expert;
+use App\Models\ExpertHall;
+use App\Models\ExpertService;
+use App\Models\HallService;
 use App\Models\Hall;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
@@ -36,6 +39,40 @@ class ReservationManagementService
                 'total_price', 'discount_id', 'discount_amount',
             ]
         );
+    }
+
+    /**
+     * Active staff of the hall (owner included) who can be booked for a service:
+     * the hall offers it and the expert has priced it with a duration.
+     *
+     * @return list<array{id: int, name: string, price: int, duration: int}>
+     */
+    public function bookableExperts(Hall $hall, int $serviceId): array
+    {
+        $offered = HallService::query()
+            ->where('hall_id', $hall->id)->where('service_id', $serviceId)->where('is_active', true)
+            ->exists();
+
+        if (! $offered) {
+            return [];
+        }
+
+        return ExpertService::query()
+            ->where('serviceable_type', ExpertHall::class)
+            ->whereIn('serviceable_id', ExpertHall::query()
+                ->where('hall_id', $hall->id)->where('is_active', true)->select('id'))
+            ->where('service_id', $serviceId)
+            ->whereNotNull('price')->whereNotNull('duration')
+            ->with('serviceable.expert')
+            ->get()
+            ->map(fn (ExpertService $es) => [
+                'id' => $es->serviceable->expert_id,
+                'name' => $es->serviceable->expert->full_name,
+                'price' => (int) $es->price,
+                'duration' => (int) $es->duration,
+            ])
+            ->values()
+            ->all();
     }
 
     /**
