@@ -6,6 +6,7 @@ use Expert\Application\Console\Commands\CompletePastReservations;
 use Expert\Application\Persistence\EloquentExpertHallRepository;
 use Expert\Application\Persistence\Manager\EloquentJobOfferApplicationRepository;
 use Expert\Application\Persistence\Reservation\EloquentReservationRepository;
+use Expert\Application\Policies\Manager\DashboardPolicy;
 use Expert\Application\Policies\Manager\DiscountPolicy;
 use Expert\Application\Policies\Manager\HallPolicy;
 use Expert\Application\Policies\Manager\HallServicePolicy;
@@ -68,6 +69,8 @@ class ExpertServiceProvider extends ServiceProvider
         Gate::define('staff.show', [StaffPolicy::class, 'show']);
         Gate::define('staff.toggleActivation', [StaffPolicy::class, 'toggleActivation']);
         Gate::define('staff.delete', [StaffPolicy::class, 'delete']);
+
+        Gate::define('dashboard.view', [DashboardPolicy::class, 'view']);
 
         Gate::define('discount.view', [DiscountPolicy::class, 'forHall']);
         Gate::define('discount.store', [DiscountPolicy::class, 'forHall']);

@@ -2,6 +2,7 @@
 
 use Expert\Application\Http\Controllers\AuthController;
 use Expert\Application\Http\Controllers\JobApplicationController;
+use Expert\Application\Http\Controllers\Manager\DashboardController;
 use Expert\Application\Http\Controllers\Manager\DiscountManagementController;
 use Expert\Application\Http\Controllers\Manager\ExpertManagementController;
 use Expert\Application\Http\Controllers\Manager\HallManagementController;
@@ -127,6 +128,20 @@ Route::prefix('services')
         Route::get('/show/{hallService}', 'show')->name('show')->can('hallService.show', 'hallService');
         Route::post('/update/{hallService}', 'update')->name('update')->can('hallService.update', 'hallService');
         Route::delete('/delete/{hallService}', 'destroy')->name('destroy')->can('hallService.delete', 'hallService');
+    });
+
+Route::prefix('dashboard')
+    ->name('dashboard.')
+    ->middleware(['auth:expert'])
+    ->controller(DashboardController::class)
+    ->whereNumber(['hall', 'user'])
+    ->group(function () {
+        Route::get('/{hall}/summary', 'summary')->name('summary')->can('dashboard.view', 'hall');
+        Route::get('/{hall}/timeline', 'timeline')->name('timeline')->can('dashboard.view', 'hall');
+        Route::get('/{hall}/experts', 'experts')->name('experts')->can('dashboard.view', 'hall');
+        Route::get('/{hall}/services', 'services')->name('services')->can('dashboard.view', 'hall');
+        Route::get('/{hall}/customers', 'customers')->name('customers')->can('dashboard.view', 'hall');
+        Route::get('/{hall}/customers/{user}', 'customer')->name('customer')->can('dashboard.view', 'hall');
     });
 
 Route::prefix('discounts')
