@@ -3,6 +3,7 @@
 namespace Expert\Application\Http\Requests\Reservation;
 
 use App\Models\Hall;
+use Expert\Application\Support\HallAccess;
 use Expert\Domain\DTOs\Reservation\BookReservationDto;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -16,13 +17,12 @@ class StoreRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        // Booking for another expert is the hall owner's privilege.
+        // Booking for another expert is the hall owner's (or an admin's) privilege.
         $target = $this->input('expert_id');
-        $hall = $this->route('hall');
 
         return $target === null
             || (int) $target === $this->user('expert')->id
-            || $hall->owner_id === $this->user('expert')->id;
+            || HallAccess::managesHall($this->user('expert'), $this->route('hall'));
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Expert\Application\Policies\Manager;
 use App\Models\Discount;
 use App\Models\Expert;
 use App\Models\Hall;
+use Expert\Application\Support\HallAccess;
 
 class DiscountPolicy
 {
@@ -13,7 +14,7 @@ class DiscountPolicy
      */
     public function forHall(Expert $expert, Hall $hall): bool
     {
-        return $expert->id === $hall->owner_id;
+        return HallAccess::managesHall($expert, $hall);
     }
 
     /**
@@ -23,6 +24,6 @@ class DiscountPolicy
      */
     public function forDiscount(Expert $expert, Hall $hall, Discount $discount): bool
     {
-        return $expert->id === $hall->owner_id && $discount->hall_id === $hall->id;
+        return HallAccess::managesHall($expert, $hall) && $discount->hall_id === $hall->id;
     }
 }

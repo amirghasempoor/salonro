@@ -4,6 +4,7 @@ namespace Expert\Application\Policies\Manager;
 
 use App\Models\Expert;
 use App\Models\Hall;
+use Expert\Application\Support\HallAccess;
 
 class DashboardPolicy
 {
@@ -13,6 +14,6 @@ class DashboardPolicy
      */
     public function view(Expert $expert, Hall $hall): bool
     {
-        return $expert->id === $hall->owner_id;
+        return HallAccess::managesHall($expert, $hall);
     }
 }

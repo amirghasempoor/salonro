@@ -3,6 +3,7 @@
 namespace Expert;
 
 use Expert\Application\Console\Commands\CompletePastReservations;
+use Expert\Application\Console\Commands\GrantAdmin;
 use Expert\Application\Persistence\EloquentExpertHallRepository;
 use Expert\Application\Persistence\Manager\EloquentJobOfferApplicationRepository;
 use Expert\Application\Persistence\Reservation\EloquentReservationRepository;
@@ -43,7 +44,7 @@ class ExpertServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([CompletePastReservations::class]);
+            $this->commands([CompletePastReservations::class, GrantAdmin::class]);
 
             $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
                 $schedule->command('reservations:complete-past')->everyFiveMinutes()->withoutOverlapping();

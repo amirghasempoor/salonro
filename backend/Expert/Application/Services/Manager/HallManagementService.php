@@ -4,6 +4,7 @@ namespace Expert\Application\Services\Manager;
 
 use App\Enums\ReservationStates;
 use App\Models\City;
+use App\Models\Expert;
 use App\Models\ExpertHall;
 use App\Models\Hall;
 use App\Models\Province;
@@ -37,12 +38,15 @@ class HallManagementService
     }
 
     /**
+     * Create a hall owned by $owner, or by the caller when none is given (an
+     * admin creates halls for managers).
+     *
      * @throws Throwable
      */
-    public function store(StoreRequest $request): Hall
+    public function store(StoreRequest $request, ?Expert $owner = null): Hall
     {
-        return DB::transaction(function () use ($request) {
-            $owner = Auth::guard('expert')->user();
+        return DB::transaction(function () use ($request, $owner) {
+            $owner ??= Auth::guard('expert')->user();
             $province = Province::query()->find($request->province_id);
             $city = City::query()->find($request->city_id);
 

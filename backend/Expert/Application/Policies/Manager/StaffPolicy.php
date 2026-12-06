@@ -4,17 +4,18 @@ namespace Expert\Application\Policies\Manager;
 
 use App\Models\Expert;
 use App\Models\Hall;
+use Expert\Application\Support\HallAccess;
 
 class StaffPolicy
 {
     public function view(Expert $manager, Hall $hall): bool
     {
-        return $manager->id === $hall->owner_id;
+        return HallAccess::managesHall($manager, $hall);
     }
 
     public function store(Expert $manager, Hall $hall): bool
     {
-        return $manager->id === $hall->owner_id;
+        return HallAccess::managesHall($manager, $hall);
     }
 
     /**
@@ -23,7 +24,7 @@ class StaffPolicy
      */
     public function show(Expert $manager, Hall $hall, Expert $expert): bool
     {
-        return $manager->id === $hall->owner_id
+        return HallAccess::managesHall($manager, $hall)
             && $hall->experts()->where('experts.id', $expert->id)->exists();
     }
 
@@ -33,7 +34,7 @@ class StaffPolicy
      */
     public function toggleActivation(Expert $manager, Hall $hall, Expert $expert): bool
     {
-        return $manager->id === $hall->owner_id
+        return HallAccess::managesHall($manager, $hall)
             && $expert->id !== $hall->owner_id
             && $hall->experts()->where('experts.id', $expert->id)->exists();
     }
@@ -43,7 +44,7 @@ class StaffPolicy
      */
     public function delete(Expert $manager, Hall $hall, Expert $expert): bool
     {
-        return $manager->id === $hall->owner_id
+        return HallAccess::managesHall($manager, $hall)
             && $expert->id !== $hall->owner_id
             && $hall->experts()->where('experts.id', $expert->id)->exists();
     }

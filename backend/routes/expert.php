@@ -1,5 +1,6 @@
 <?php
 
+use Expert\Application\Http\Controllers\Admin\AdminController;
 use Expert\Application\Http\Controllers\AuthController;
 use Expert\Application\Http\Controllers\JobApplicationController;
 use Expert\Application\Http\Controllers\Manager\DashboardController;
@@ -128,6 +129,22 @@ Route::prefix('services')
         Route::get('/show/{hallService}', 'show')->name('show')->can('hallService.show', 'hallService');
         Route::post('/update/{hallService}', 'update')->name('update')->can('hallService.update', 'hallService');
         Route::delete('/delete/{hallService}', 'destroy')->name('destroy')->can('hallService.delete', 'hallService');
+    });
+
+// Platform admin. Work on a single hall (edit, delete, staff, services, discounts,
+// reservations, dashboard) uses the manager routes, which admit an admin on any hall.
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth:expert', 'role:admin'])
+    ->controller(AdminController::class)
+    ->whereNumber('hall')
+    ->group(function () {
+        Route::get('/overview', 'overview')->name('overview');
+        Route::get('/halls', 'halls')->name('halls');
+        Route::post('/halls', 'storeHall')->name('storeHall');
+        Route::post('/halls/{hall}/activation', 'setHallActive')->name('setHallActive');
+        Route::get('/experts', 'experts')->name('experts');
+        Route::get('/customers', 'customers')->name('customers');
     });
 
 Route::prefix('dashboard')
