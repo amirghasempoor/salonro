@@ -2,6 +2,7 @@
 
 namespace Expert;
 
+use Expert\Application\Console\Commands\CompletePastReservations;
 use Expert\Application\Persistence\EloquentExpertHallRepository;
 use Expert\Application\Persistence\Manager\EloquentJobOfferApplicationRepository;
 use Expert\Application\Persistence\Reservation\EloquentReservationRepository;
@@ -15,6 +16,7 @@ use Expert\Application\Policies\ReservationPolicy;
 use Expert\Domain\Repositories\ExpertHallRepositoryInterface;
 use Expert\Domain\Repositories\Manager\JobOfferApplicationRepositoryInterface;
 use Expert\Domain\Repositories\Reservation\ReservationRepositoryInterface;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -39,6 +41,14 @@ class ExpertServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([CompletePastReservations::class]);
+
+            $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+                $schedule->command('reservations:complete-past')->everyFiveMinutes()->withoutOverlapping();
+            });
+        }
+
         Gate::define('hall.view', [HallPolicy::class, 'view']);
         Gate::define('hall.update', [HallPolicy::class, 'update']);
         Gate::define('hall.delete', [HallPolicy::class, 'delete']);

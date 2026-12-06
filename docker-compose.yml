@@ -51,6 +51,23 @@ services:
     networks:
       - salonro
 
+  scheduler:
+    build:
+      context: ${BACKEND_PATH}
+      dockerfile: Dockerfile
+    container_name: salonro-scheduler
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ${BACKEND_PATH}:/var/www/${PROJECT_NAME}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - salonro
+
 volumes:
   salonro-db:
     driver: local
