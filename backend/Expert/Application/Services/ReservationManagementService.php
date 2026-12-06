@@ -6,6 +6,7 @@ use App\Models\Expert;
 use App\Models\ExpertHall;
 use App\Models\ExpertService;
 use App\Models\HallService;
+use Expert\Application\Support\HallAccess;
 use App\Models\Hall;
 use App\Models\Reservation;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class ReservationManagementService
     {
         $query = Reservation::query()->with('services')->where('hall_id', '=', $hall->id);
 
-        if ($hall->owner_id !== $expert->id) {
+        if (! HallAccess::managesHall($expert, $hall)) {
             $query->where('expert_id', '=', $expert->id);
         }
 

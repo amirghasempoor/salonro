@@ -2,9 +2,12 @@
 
 namespace Expert;
 
+use Expert\Application\Console\Commands\CompletePastReservations;
+use Expert\Application\Console\Commands\GrantAdmin;
 use Expert\Application\Persistence\EloquentExpertHallRepository;
 use Expert\Application\Persistence\Manager\EloquentJobOfferApplicationRepository;
 use Expert\Application\Persistence\Reservation\EloquentReservationRepository;
+use Expert\Application\Policies\Manager\DashboardPolicy;
 use Expert\Application\Policies\Manager\DiscountPolicy;
 use Expert\Application\Policies\Manager\HallPolicy;
 use Expert\Application\Policies\Manager\HallServicePolicy;
@@ -15,6 +18,7 @@ use Expert\Application\Policies\ReservationPolicy;
 use Expert\Domain\Repositories\ExpertHallRepositoryInterface;
 use Expert\Domain\Repositories\Manager\JobOfferApplicationRepositoryInterface;
 use Expert\Domain\Repositories\Reservation\ReservationRepositoryInterface;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -39,6 +43,14 @@ class ExpertServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([CompletePastReservations::class, GrantAdmin::class]);
+
+            $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+                $schedule->command('reservations:complete-past')->everyFiveMinutes()->withoutOverlapping();
+            });
+        }
+
         Gate::define('hall.view', [HallPolicy::class, 'view']);
         Gate::define('hall.update', [HallPolicy::class, 'update']);
         Gate::define('hall.delete', [HallPolicy::class, 'delete']);
@@ -58,6 +70,8 @@ class ExpertServiceProvider extends ServiceProvider
         Gate::define('staff.show', [StaffPolicy::class, 'show']);
         Gate::define('staff.toggleActivation', [StaffPolicy::class, 'toggleActivation']);
         Gate::define('staff.delete', [StaffPolicy::class, 'delete']);
+
+        Gate::define('dashboard.view', [DashboardPolicy::class, 'view']);
 
         Gate::define('discount.view', [DiscountPolicy::class, 'forHall']);
         Gate::define('discount.store', [DiscountPolicy::class, 'forHall']);

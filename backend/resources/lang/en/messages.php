@@ -19,6 +19,7 @@ return [
     'hall_does_not_offer_service' => 'This hall does not offer the selected service.',
     'expert_already_in_hall' => 'This expert already works in this hall.',
     'hall_has_upcoming_reservations' => 'This hall still has upcoming reservations. Cancel them first.',
+    'owner_must_be_manager' => 'The owner must be an expert with the manager role.',
     'expert_has_upcoming_reservations' => 'This expert still has upcoming reservations at this hall. Cancel or move them first.',
     'profile_already_completed' => 'The profile is already completed. Use the update option to change it.',
     'reservation_cannot_be_cancelled' => 'This reservation is already finished and cannot be cancelled.',

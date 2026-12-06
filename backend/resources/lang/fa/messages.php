@@ -19,6 +19,7 @@ return [
     'hall_does_not_offer_service' => 'این سالن خدمت انتخاب‌شده را ارائه نمی‌دهد.',
     'expert_already_in_hall' => 'این کارشناس هم‌اکنون در این سالن فعالیت می‌کند.',
     'hall_has_upcoming_reservations' => 'این سالن هنوز رزرو آینده دارد. ابتدا آن‌ها را لغو کنید.',
+    'owner_must_be_manager' => 'مالک باید کارشناسی با نقش مدیر باشد.',
     'expert_has_upcoming_reservations' => 'این کارشناس در این سالن هنوز رزرو آینده دارد. ابتدا آن‌ها را لغو یا جابه‌جا کنید.',
     'profile_already_completed' => 'پروفایل پیش‌تر تکمیل شده است. برای تغییر از ویرایش استفاده کنید.',
     'reservation_cannot_be_cancelled' => 'این رزرو به پایان رسیده و قابل لغو نیست.',
