@@ -53,6 +53,21 @@ services:
     networks:
       - salonro
 
+  scheduler:
+    image: ${CI_REGISTRY_IMAGE}/backend:${TAG}
+    container_name: salonro-scheduler
+    restart: unless-stopped
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - ${BACKEND_PATH}/storage/app/public:/var/www/${PROJECT_NAME}/storage/app/public
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - salonro
+
 volumes:
   salonro-db:
     driver: local

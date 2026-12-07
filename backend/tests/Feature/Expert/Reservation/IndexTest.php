@@ -46,12 +46,18 @@ test('hall owner can list only that hall reservations', function () {
     $response->assertJsonStructure([
         'data' => [
             [
-                'id', 'user_name', 'state_name', 'expert_name', 'start_time', 'finish_time',
-                'total_price', 'discount_id', 'discount_amount',
+                'id', 'hall_id', 'expert_id', 'state_id', 'user_name', 'state_name', 'expert_name', 'start_time', 'finish_time',
+                'total_price', 'discount_id', 'discount_amount', 'services',
             ],
         ],
         'meta' => ['totalRowCount'],
     ]);
+
+    $row = $response->json('data.0');
+    $reservation = Reservation::query()->find($row['id']);
+    expect($row['hall_id'])->toBe($this->hall->id)
+        ->and($row['expert_id'])->toBe($reservation->expert_id)
+        ->and($row['state_id'])->toBe($reservation->state_id);
 });
 
 test('a staff member sees only her own reservations in the hall', function () {

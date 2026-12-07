@@ -5,6 +5,7 @@ namespace Expert\Application\Policies;
 use App\Models\Expert;
 use App\Models\Hall;
 use App\Models\Reservation;
+use Expert\Application\Support\HallAccess;
 use Illuminate\Auth\Access\Response;
 
 class ReservationPolicy
@@ -22,7 +23,7 @@ class ReservationPolicy
      */
     public function forHallOwner(Expert $expert, Hall $hall): bool
     {
-        return $hall->owner_id === $expert->id;
+        return HallAccess::managesHall($expert, $hall);
     }
 
     /**
@@ -60,12 +61,11 @@ class ReservationPolicy
      */
     private function canManage(Expert $expert, Hall $hall, Reservation $reservation): bool
     {
-        return $hall->owner_id === $expert->id || $reservation->expert_id === $expert->id;
+        return HallAccess::managesHall($expert, $hall) || $reservation->expert_id === $expert->id;
     }
 
     private function canAccessHall(Expert $expert, Hall $hall): bool
     {
-        return $hall->owner_id === $expert->id
-            || $hall->experts()->where('experts.id', $expert->id)->exists();
+        return HallAccess::canEnterHall($expert, $hall);
     }
 }

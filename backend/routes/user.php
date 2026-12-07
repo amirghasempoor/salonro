@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use User\Application\Http\Controllers\AuthController;
 use User\Application\Http\Controllers\DiscountManagementController;
+use User\Application\Http\Controllers\FavoriteHallController;
 use User\Application\Http\Controllers\HomePageController;
 use User\Application\Http\Controllers\ProfileController;
 use User\Application\Http\Controllers\ReservationManagementController;
@@ -54,6 +55,17 @@ Route::prefix('reservations')
         Route::get('/{reservation}', 'show')->name('show')->can('userReservation.show', 'reservation');
         Route::post('/{reservation}', 'update')->name('update')->can('userReservation.update', 'reservation');
         Route::delete('/{reservation}', 'destroy')->name('destroy')->can('userReservation.delete', 'reservation');
+    });
+
+Route::prefix('favorites')
+    ->name('favorite.')
+    ->middleware('auth:user')
+    ->controller(FavoriteHallController::class)
+    ->whereNumber('hall')
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/{hall}', 'store')->name('store');
+        Route::delete('/{hall}', 'destroy')->name('destroy');
     });
 
 Route::prefix('discounts')
