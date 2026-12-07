@@ -30,8 +30,8 @@ class UpdateRequest extends FormRequest
             'amount' => $this->input('amount_type') === 'percentage'
                 ? 'required|integer|between:1,100'
                 : 'required|integer|min:1',
-            'starts_at' => 'required_if:type,holiday|nullable|date',
-            'ends_at' => 'required_if:type,holiday|nullable|date|after_or_equal:starts_at',
+            'starts_at' => 'required_if:type,holiday|nullable|date_format:Y-m-d',
+            'ends_at' => 'required_if:type,holiday|nullable|date_format:Y-m-d|after_or_equal:starts_at',
             'usage_limit' => 'nullable|integer|min:1',
             'is_active' => 'required|boolean',
         ];

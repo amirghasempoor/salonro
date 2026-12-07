@@ -23,8 +23,6 @@ class Discount extends Model
             'type' => DiscountType::class,
             'amount_type' => DiscountAmountType::class,
             'amount' => 'integer',
-            'starts_at' => 'date',
-            'ends_at' => 'date',
             'usage_limit' => 'integer',
             'used_count' => 'integer',
             'is_active' => 'boolean',
