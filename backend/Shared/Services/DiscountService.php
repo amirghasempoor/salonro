@@ -140,8 +140,9 @@ class DiscountService
     {
         $day = $date->toDateString();
 
-        return ($discount->starts_at === null || $discount->starts_at->toDateString() <= $day)
-            && ($discount->ends_at === null || $discount->ends_at->toDateString() >= $day);
+        // Both dates are stored and read as plain Y-m-d strings, so they compare as text.
+        return ($discount->starts_at === null || $discount->starts_at <= $day)
+            && ($discount->ends_at === null || $discount->ends_at >= $day);
     }
 
     /**
