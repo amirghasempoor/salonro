@@ -41,7 +41,7 @@ class ReservationManagementService
             allowedFilters: ['*'],
             allowedSortings: ['*'],
             allowedSelects: [
-                'id', 'user_name', 'state_name', 'expert_name', 'start_time', 'finish_time',
+                'id', 'hall_id', 'expert_id', 'state_id', 'user_name', 'state_name', 'expert_name', 'start_time', 'finish_time',
                 'total_price', 'discount_id', 'discount_amount',
             ]
         );

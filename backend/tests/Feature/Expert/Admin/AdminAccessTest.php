@@ -5,9 +5,12 @@ use App\Models\City;
 use App\Models\Discount;
 use App\Models\Expert;
 use App\Models\ExpertHall;
+use App\Models\ExpertService;
 use App\Models\Hall;
+use App\Models\HallService;
 use App\Models\Province;
 use App\Models\Reservation;
+use App\Models\Service;
 use Laravel\Sanctum\Sanctum;
 
 /*
@@ -71,6 +74,45 @@ test('an admin sees every reservation of the hall, not only their own', function
     Sanctum::actingAs($this->admin, ['*'], 'expert');
 
     $this->getJson(route('expert.reservation.index', $this->hall))->assertOk()->assertJsonPath('meta.totalRowCount', 3);
+});
+
+test('an admin books, moves and cancels for a staff member of a hall they do not own', function () {
+    $service = Service::factory()->create();
+    HallService::factory()->create(['hall_id' => $this->hall->id, 'service_id' => $service->id]);
+    $staff = Expert::factory()->create();
+    $membership = ExpertHall::factory()->create(['expert_id' => $staff->id, 'hall_id' => $this->hall->id]);
+    seedFullWeekWorkingHours($membership);
+    ExpertService::factory()->create([
+        'serviceable_type' => ExpertHall::class, 'serviceable_id' => $membership->id,
+        'service_id' => $service->id, 'price' => 200000, 'duration' => 60,
+    ]);
+    Sanctum::actingAs($this->admin, ['*'], 'expert');
+
+    $this->getJson(route('expert.reservation.experts', [$this->hall, 'service_id' => $service->id]))
+        ->assertOk()->assertJsonFragment(['id' => $staff->id]);
+
+    $day = now()->addDays(2)->toDateString();
+    $this->getJson(route('expert.reservation.freeSlots', [$this->hall, $staff, 'from_date' => "$day 00:00:00", 'to_date' => "$day 23:59:59", 'service_id' => $service->id]))
+        ->assertOk()->assertJsonPath('data.duration', 60);
+
+    $this->postJson(route('expert.reservation.store', $this->hall), [
+        'expert_id' => $staff->id,
+        'phone_number' => '09120000000', 'first_name' => 'Ali', 'last_name' => 'Ahmadi',
+        'services' => [['service_id' => $service->id]],
+        'start_time' => "$day 10:00:00", 'finish_time' => "$day 11:00:00",
+    ])->assertOk();
+
+    $row = $this->getJson(route('expert.reservation.index', $this->hall))->assertOk()->json('data.0');
+    expect($row['expert_id'])->toBe($staff->id)->and($row['hall_id'])->toBe($this->hall->id);
+
+    $this->postJson(route('expert.reservation.update', [$this->hall, $row['id']]), [
+        'services' => [['service_id' => $row['services'][0]['id']]],
+        'start_time' => "$day 14:00:00", 'finish_time' => "$day 15:00:00",
+    ])->assertOk();
+    expect(Reservation::query()->find($row['id'])->start_time->format('H:i'))->toBe('14:00');
+
+    $this->deleteJson(route('expert.reservation.destroy', [$this->hall, $row['id']]))->assertOk();
+    expect(Reservation::query()->find($row['id'])->state_id)->toBe(ReservationStates::Cancel->value);
 });
 
 test('the other policy conditions still hold for an admin', function () {
